@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-pages/
 test-results
 playwright-report
 *.log
@@ -8,7 +9,9 @@ playwright-report
 .synk-env/
 .synk-models/
 .synk-cache/
-public/local-audio/
+public/local-audio/*
+!public/local-audio/[0-3].mp3
+!public/local-audio/[0-3]-[0-3].ogg
 NEXT_CHAT.md
 docs/drops.mp3
 .env

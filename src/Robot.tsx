@@ -58,7 +58,7 @@ export default function Robot({ r }: { r: Round }) {
     }
     canvas.addEventListener('webglcontextlost', lost)
     void new GLTFLoader()
-      .loadAsync('/robot.glb')
+      .loadAsync(import.meta.env.BASE_URL + 'robot.glb')
       .then(({ scene: model, animations }) => {
         if (stopped) {
           dispose(model)

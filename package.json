@@ -6,6 +6,7 @@
     "test": "vitest run",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages",
     "e2e": "playwright test",
     "preview": "vite preview"
   },

@@ -10,6 +10,10 @@ const db = () =>
     },
   })
 export async function registerFiles() {
+  // Browsers without Ogg Opus support can play the MP3 through the frequency bands.
+  if (!new Audio().canPlayType('audio/ogg; codecs="opus"')) {
+    for (const t of tracks) if (t.key?.startsWith('local-')) t.split = false
+  }
   const items: Track[] = await (await db()).getAll('music')
   for (const t of items) if (!tracks.some((item) => item.key === t.key)) tracks.push(t)
 }
@@ -148,9 +152,8 @@ export async function loadRecording(track: Track, preview = false, signal?: Abor
     signal?.throwIfAborted()
     let file = files?.[n + 1]
     if (local) {
-      const response = await fetch('/local-audio/' + id.slice(6) + (n === -1 ? '.mp3' : '-' + n + '.ogg'), {
-        signal,
-      })
+      const path = 'local-audio/' + id.slice(6) + (n === -1 ? '.mp3' : '-' + n + '.ogg')
+      const response = await fetch(import.meta.env.BASE_URL + path, { signal })
       if (response.ok) file = await response.blob()
     }
     if (!file) throw Error('Файл трека не найден')
