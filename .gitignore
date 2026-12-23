@@ -1,0 +1,16 @@
+node_modules
+dist
+test-results
+playwright-report
+*.log
+.tmp*
+
+.synk-env/
+.synk-models/
+.synk-cache/
+public/local-audio/
+NEXT_CHAT.md
+docs/drops.mp3
+.env
+.env.*
+!.env.example

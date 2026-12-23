@@ -1,0 +1,720 @@
+/* Library controls and song titles */
+.modes,
+.music-links,
+.adjust,
+.hard-entry,
+.params,
+.uploading p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.difficulty {
+  border: 1px solid #ffffff36;
+  color: #ddd5ef;
+  background: #100b1de8;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  border-radius: 28px;
+  padding-inline: 19px;
+}
+.difficulty[aria-pressed='true'] {
+  background: var(--lime);
+  color: #110f1b;
+}
+.music-links {
+  margin-top: 12px;
+  gap: 25px;
+}
+.music-links button {
+  font-size: 15px;
+  gap: 8px;
+  padding: 0;
+  min-height: 44px;
+}
+.music-links svg,
+.add svg {
+  color: var(--lime);
+  width: 19px;
+}
+.music-links button:hover {
+  color: var(--lime);
+  background: none !important;
+}
+.hero {
+  max-width: 100%;
+  padding-block: 32px;
+}
+.title.native {
+  font-family: 'Manrope Variable', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  font-size: min(9vw, 15vh, 170px);
+}
+.hero .title.long {
+  max-width: 62vw;
+  font-size: min(7vw, 12vh, 130px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 0.09em;
+}
+.hero .title.native.long {
+  font-size: clamp(38px, 5vw, 85px);
+  letter-spacing: -0.05em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  padding-bottom: 0.06em;
+}
+.genre span:last-child {
+  white-space: nowrap;
+}
+.genre i {
+  flex: none;
+}
+.song > span {
+  min-width: 0;
+}
+.song > span small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.card.panel {
+  min-width: 0;
+}
+.panel .song {
+  gap: 16px;
+}
+.card.panel .add {
+  margin: 0 0 12px;
+}
+.pick {
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  border: 1px dashed #bda2ff88;
+  border-radius: 16px;
+  font-weight: 700;
+  overflow: hidden;
+  padding: 14px;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.pick:focus-within {
+  outline: 2px solid #bda2ff;
+}
+.params {
+  margin: 20px auto 4px;
+  font-size: 13px;
+}
+.params label {
+  min-width: 0;
+  flex: 1;
+}
+.params input {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  background: #0b0a10;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-size: 18px;
+  margin-top: 5px;
+}
+.adjust button {
+  background: #ffffff0b;
+  min-height: 42px;
+  border-radius: 24px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.adjust button:last-child {
+  color: var(--lime);
+  margin-left: auto;
+}
+.adjust svg {
+  width: 16px;
+}
+.adjust button:disabled {
+  opacity: 0.42;
+}
+.upload-form small {
+  margin-top: 10px;
+}
+.stem-file {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  font-size: 14px;
+  min-height: 46px;
+}
+.stem-file span {
+  position: relative;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  border-radius: 12px;
+}
+.stem-file span:focus-within {
+  outline: 2px solid #ae92fc;
+}
+.stem-file span:has(input:only-child) {
+  color: var(--lime);
+}
+.stem-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.meter .row {
+  gap: 8px;
+}
+.meter em {
+  font-style: normal;
+}
+.meter output {
+  color: var(--lime);
+}
+.meter .row span:first-child,
+.meter .row b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.meter .row span:last-child,
+.meter output {
+  flex: none;
+}
+.hard-entry {
+  margin: 14px 0;
+}
+.hard-entry input[type='text'] {
+  min-width: 0;
+  margin: 0;
+}
+.hard-entry .primary {
+  padding: 0 20px;
+  min-height: 58px;
+}
+.flight .hard-entry {
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(500px, 92%);
+  margin: 0;
+}
+.flight .wrap {
+  touch-action: none;
+  min-height: 100dvh;
+}
+.flight .gamebar {
+  margin-right: 1%;
+}
+.robot {
+  position: absolute;
+  width: min(17vw, 24vh, 285px);
+  right: 2%;
+  top: max(110px, 16%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px #8255eea1);
+}
+.flight .playfield {
+  width: 62%;
+  left: 19%;
+}
+.flight .choices {
+  top: 56%;
+  transform: translateY(-50%);
+}
+.flight .choices button {
+  isolation: isolate;
+  transition: none;
+  min-height: clamp(115px, 17vh, 200px);
+  width: 33.333%;
+  min-width: 0;
+  padding: 14px 2.7vw;
+  border: 0;
+  background: transparent !important;
+  --edge: #ae92fc;
+  text-shadow: 0 2px 6px black;
+}
+.flight .choices button:active:enabled {
+  transform: none;
+}
+.flight .choices button > span {
+  max-width: 100%;
+  text-wrap: balance;
+}
+.flight .choices button[aria-current='true'] {
+  --edge: var(--lime);
+}
+.flight .choices button.bad {
+  --edge: #ff627f;
+}
+.flight .choices button > span,
+.flight .choices kbd,
+.flight .choices button:before,
+.flight .choices button:after {
+  translate: 0 var(--gate-y, 0px);
+}
+.flight .choices button:before,
+.flight .choices button:after {
+  content: '';
+  position: absolute;
+  inset: 0 4%;
+  transform: scaleX(calc(0.94 + var(--gate-size, 1) * 0.06)) scaleY(calc(0.79 + var(--gate-size, 1) * 0.45));
+  z-index: -1;
+  pointer-events: none;
+}
+.flight .choices button:before {
+  clip-path: polygon(
+    0 100%,
+    0 17%,
+    8% 0,
+    92% 0,
+    100% 17%,
+    100% 100%,
+    98.8% 100%,
+    98.8% 18%,
+    91.6% 2.4%,
+    8.4% 2.4%,
+    1.2% 18%,
+    1.2% 100%
+  );
+  background: var(--edge);
+}
+.flight .choices button:after {
+  z-index: -2;
+  inset: 0 5% 6%;
+  background: linear-gradient(#130f29cd, #050617ed 55%, #09051ba8);
+  border-bottom: 2px solid var(--edge);
+  border-radius: 14% 14% 0 0 / 30% 30% 0 0;
+  box-shadow: 0 -4px 26px #9054ff66;
+}
+.flight .choices button[aria-current='true']:after {
+  background: linear-gradient(#1b210bf5, #101403e8 66%, #151d16b8);
+  box-shadow: 0 0 34px #caff004d;
+}
+.flight .feedback {
+  max-width: 94%;
+  margin-inline: auto;
+}
+.flight .meter {
+  bottom: 19%;
+}
+.reduced * {
+  animation: none !important;
+  transition: none !important;
+}
+.reduced .answered {
+  visibility: hidden;
+}
+@media (max-width: 980px) {
+  .modes {
+    gap: 7px;
+  }
+  .difficulty {
+    font-size: 12px;
+    padding: 0 14px;
+  }
+}
+@media (max-width: 730px) {
+  .home .hero {
+    padding: clamp(188px, 31svh, 440px) 0 0;
+    margin: auto 0 0;
+  }
+  .home .switch {
+    top: calc(clamp(188px, 31svh, 440px) - 48px);
+    bottom: auto;
+  }
+  .home .switch div {
+    bottom: calc(100% + 13.5svh);
+  }
+  .home .scene canvas {
+    top: 24%;
+    width: min(152vw, 57svh);
+  }
+  .selection .mode {
+    position: static;
+  }
+  .selection .modes {
+    position: relative;
+    z-index: 2;
+  }
+  .selection .mode button {
+    padding: 0 14px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .difficulty {
+    min-height: 46px;
+  }
+  .home .hero .title {
+    margin: 0.19em 0 0.11em;
+    font-size: min(19vw, 8.6svh);
+  }
+  .home .hero .title.native {
+    font-size: min(18vw, 8svh);
+  }
+  .home .hero .title.long {
+    font-size: 15.5vw;
+    max-width: 100%;
+  }
+  .home .hero .title.long.native {
+    font-size: min(9vw, 5.1svh);
+  }
+  .genre {
+    font-size: clamp(14px, 4vw, 18px);
+    gap: 7px;
+  }
+  .hero .tip {
+    max-width: 310px;
+    min-height: 38px;
+    margin-top: 10px;
+  }
+  .music-links {
+    justify-content: center;
+    margin-top: 0;
+  }
+  .music-links button {
+    font-size: 14px;
+  }
+  .adjust {
+    gap: 6px;
+  }
+  .adjust button {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .flight .playfield {
+    width: 94%;
+    left: 3%;
+    top: 14%;
+  }
+  .robot {
+    width: min(30vw, 14vh);
+    top: 32%;
+    right: 0;
+  }
+  .flight .choices {
+    top: 59%;
+  }
+  .flight .choices button {
+    padding: 12px 8px;
+    min-height: clamp(113px, 16vh, 160px);
+    font-size: clamp(12px, 3.55vw, 19px);
+  }
+  .flight .choices button:before {
+    inset: 0 1%;
+  }
+  .flight .choices button:after {
+    inset: 0 2% 6%;
+  }
+  .flight .choices button:before,
+  .flight .choices button:after {
+    transform: scaleY(calc(0.84 + var(--gate-size, 1) * 0.34));
+  }
+  .flight .choices button > span {
+    hyphens: auto;
+    text-wrap: pretty;
+    letter-spacing: -0.02em;
+  }
+  .flight .meter {
+    bottom: 22%;
+  }
+  .meter {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .meter .row {
+    gap: 5px;
+  }
+  .flight .example {
+    max-width: 76vw;
+    font-size: 15px;
+  }
+  .flight .hard-entry {
+    top: 56%;
+  }
+  .flight .gamebar {
+    letter-spacing: 0;
+  }
+  .flight .gamebar .tag {
+    font-size: 10px;
+  }
+  .flight .feedback small {
+    font-size: 11px;
+  }
+  .flight .feedback {
+    font-size: 12px;
+  }
+  .mixer div {
+    max-width: 21%;
+    text-align: center;
+  }
+}
+@media (max-width: 730px) and (max-height: 750px) {
+  .flight .playfield {
+    top: max(94px, 14%);
+  }
+  .flight .meter {
+    bottom: 19%;
+  }
+  .flight .playfield h2.sentence {
+    font-size: clamp(18px, 5.8vw, 23px);
+  }
+  .home .hero {
+    padding-top: 27svh;
+  }
+  .home .switch {
+    top: calc(27svh - 44px);
+  }
+  .home .scene canvas {
+    top: 22%;
+    width: 48svh;
+  }
+  .home .switch div {
+    display: none;
+  }
+  .home .hero .tip {
+    margin-block: 5px 0;
+  }
+  .music-links button {
+    min-height: 39px;
+  }
+}
+@media (max-height: 630px) {
+  .flight .wrap {
+    min-height: max(320px, 100dvh);
+    padding-block: 6px;
+  }
+  .flight header {
+    height: 40px;
+  }
+  .flight .gamebar {
+    margin-top: 2px;
+    font-size: 10px;
+  }
+  .flight .playfield {
+    top: max(66px, 19%);
+    width: 70%;
+    left: 15%;
+  }
+  .flight .playfield h2 {
+    font-size: clamp(18px, 5vh, 30px);
+    margin: 2px auto;
+  }
+  .flight .playfield h2.sentence {
+    font-size: clamp(16px, 4.65vh, 24px);
+  }
+  .flight .playfield h3,
+  .flight .playfield p,
+  .flight .playfield .example {
+    font-size: 14px;
+    margin: 2px;
+  }
+  .flight .playfield small {
+    font-size: 11px;
+  }
+  .flight .choices {
+    top: 57%;
+  }
+  .flight .choices button {
+    min-height: 76px;
+    font-size: clamp(12px, 3.55vw, 15px);
+    gap: 2px;
+    padding: 7px 2.4vw;
+  }
+  .flight .choices kbd {
+    font-size: 11px;
+  }
+  .flight .meter {
+    bottom: 13%;
+    font-size: 11px;
+    width: 80%;
+    left: 10%;
+  }
+  .flight .feedback {
+    padding: 0;
+    font-size: 13px;
+    max-width: 100%;
+  }
+  .flight .feedback small {
+    display: none;
+  }
+  .flight .feedback strong {
+    font-size: 14px;
+  }
+  .flight .mixer,
+  .flight .beats {
+    display: none;
+  }
+  .flight .progress {
+    margin-block: 4px;
+  }
+  .robot {
+    top: max(68px, 18%);
+    width: min(14vw, 22vh);
+    right: 0;
+  }
+  .typing .wrap {
+    min-height: 100dvh;
+    padding-block: 6px;
+  }
+  .typing:not(.flight) .game {
+    padding-block: 6px;
+  }
+  .typing:not(.flight) .playfield {
+    flex: none;
+    min-height: 0;
+    margin: 7px 0;
+  }
+  .typing .playfield h2.sentence {
+    font-size: 20px;
+  }
+  .typing .feedback {
+    min-height: 0;
+  }
+  .typing .mixer,
+  .typing .beats {
+    display: none;
+  }
+  .typing .hard-entry {
+    margin: 5px 0;
+  }
+  .typing .hard-entry input,
+  .typing .hard-entry button {
+    min-height: 48px;
+  }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  .flight .feedback span {
+    display: inline;
+  }
+  .flight .choices {
+    top: 59%;
+  }
+  .flight .choices button {
+    min-height: 68px;
+  }
+  .robot {
+    width: 20vh;
+  }
+}
+@media (max-width: 730px) and (orientation: portrait) {
+  .flight:has(.playfield .example, .playfield p) .robot {
+    top: 51%;
+  }
+  .flight:has(.steer) .robot {
+    top: 38%;
+  }
+}
+@media (max-width: 520px) and (max-height: 630px) {
+  .flight .playfield {
+    width: 94%;
+    left: 3%;
+    top: max(67px, 14%);
+  }
+  .flight .choices {
+    top: 62%;
+  }
+  .flight .choices button {
+    min-height: 94px;
+  }
+  .flight .meter {
+    width: 92%;
+    left: 4%;
+  }
+  .robot {
+    top: 34%;
+    width: min(23vw, 12vh);
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  .home .wrap {
+    padding: 8px 4vw;
+    width: 100%;
+  }
+  .home .hero {
+    text-align: left;
+    padding: 8px 0;
+    width: 100%;
+    margin: auto 0;
+  }
+  .home .scene canvas {
+    width: 113vh;
+    top: 50%;
+    left: 77%;
+  }
+  .home .scene:after {
+    background: linear-gradient(90deg, #08080b 0%, transparent 100%);
+  }
+  .home .selection {
+    justify-content: flex-start;
+  }
+  .home .selection .modes {
+    position: static;
+  }
+  .home .selection .switch,
+  .home .switch div {
+    position: static;
+    transform: none;
+    display: flex;
+    gap: 5px;
+  }
+  .home .selection button {
+    min-height: 38px;
+  }
+  .home .selection .difficulty {
+    min-height: 40px;
+  }
+  .home .hero h1.title {
+    font-size: 13vh;
+    margin: 0.06em 0;
+    max-width: 65vw;
+  }
+  .home .genre,
+  .home .meta {
+    font-size: 14px;
+    justify-content: flex-start;
+    margin-block: 3px;
+  }
+  .home .hero .start {
+    min-height: 43px;
+    width: auto;
+    font-size: 16px;
+    padding: 0 25px;
+  }
+  .home .tip {
+    display: none;
+  }
+  .home .music-links {
+    display: inline-flex;
+    margin: 0 0 0 18px;
+    gap: 16px;
+  }
+  .home footer {
+    height: 55px;
+    padding-top: 5px;
+  }
+  .home .wave {
+    height: 32px;
+  }
+}
