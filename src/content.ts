@@ -1,5 +1,7 @@
 import grids from './recordings.json' with { type: 'json' }
 import type { Grid } from './tempo'
+import { german } from './german'
+export type Language = 'en' | 'de'
 export type Track = {
   name: string
   genre: string
@@ -25,6 +27,8 @@ export const tracks: Track[] = [
   })),
 ]
 export type Word = {
+  lang: Language
+  reading?: string
   id: string
   topic: string
   level: string
@@ -40,17 +44,21 @@ export type Word = {
 }
 export const themes: string[] = []
 export const words: Word[] = []
-function pack(topic: string, level: string, lines: string) {
+function pack(topic: string, level: string, lines: string, lang: Language = 'en') {
   themes.push(topic)
   const start = words.length
   lines
     .trim()
     .split('\n')
     .forEach((line) => {
-      const [key, ru, example, translation, gap, full, note, distractors] = line.split('|')
+      const [key, ru, ...fields] = line.split('|')
+      const reading = lang === 'de' ? fields.shift() : undefined
+      const [example, translation, gap, full, note, distractors] = fields
       const [en, ...alts] = key.split('/')
-      const id = en.replaceAll(' ', '-')
+      const id = (lang === 'de' ? 'de:' : '') + en.replaceAll(' ', '-')
       words.push({
+        lang,
+        reading,
         id,
         topic,
         level,
@@ -286,5 +294,18 @@ adjust to|приспособиться к|It takes time to adjust to change.|Н�
 go ahead with|приступить к намеченному|We can go ahead with the launch.|Мы можем приступить к запуску.|With approval granted, we can ___ the renovation as planned.|Получив одобрение, мы можем приступить к ремонту по плану.|With вводит утверждённый план.|23
 `,
 )
+for (const [topic, lines] of Object.entries(german)) pack(topic, 'A1', lines, 'de')
 export const byId: Record<string, Word> = Object.fromEntries(words.map((w) => [w.id, w]))
 for (const w of words) w.wrong = w.wrong.map((i) => words[+i].id)
+
+export const packs = themes.map((topic) => {
+  const items = words.filter((w) => w.topic === topic)
+  return { topic, items, lang: items[0].lang, level: items[0].level }
+})
+export const topicsFor = (lang: Language) => packs.filter((p) => p.lang === lang).map((p) => p.topic)
+export function stepTopic(lang: Language, current: string, direction: number) {
+  const list = topicsFor(lang)
+  return list[
+    ((current ? list.indexOf(current) : direction < 0 ? 0 : -1) + direction + list.length) % list.length
+  ]
+}

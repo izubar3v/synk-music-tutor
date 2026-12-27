@@ -28,7 +28,7 @@ import './style.css'
 import './stage.css'
 import { app as a } from './session'
 import { cycle } from './tempo'
-import { tracks, byId } from './content'
+import { tracks, byId, stepTopic, type Language } from './content'
 import {
   type Round,
   part,
@@ -117,17 +117,39 @@ export function Volume() {
     </div>
   )
 }
+const inLanguage = () => (a.data.lang === 'de' ? 'по-немецки' : 'по-английски')
+export function Languages({ value, choose }: { value: Language; choose: (lang: Language) => void }) {
+  return (
+    <div className="languages" role="group" aria-label="Язык тренировки">
+      {(['de', 'en'] as const).map((lang) => {
+        const label = lang === 'de' ? 'Немецкий' : 'Английский'
+        return (
+          <button
+            key={lang}
+            aria-pressed={lang === value}
+            aria-label={label}
+            title={label}
+            onClick={() => choose(lang)}
+          >
+            {lang.toUpperCase()}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 function Header({ r }: { r: Round | null }) {
   return (
     <header>
       <Logo />
       {!r ? (
         <nav>
-          <button className="navbtn topic" onClick={() => a.open('topics')}>
-            <Layers3 />
-            <span>{a.data.topic || 'Мой микс'}</span>
-            <ChevronDown size={16} />
-          </button>
+          <Languages
+            value={a.data.lang}
+            choose={(lang) => {
+              if (lang !== a.data.lang) a.selectPack(lang, a.data.remembered[lang])
+            }}
+          />
           <button className="navbtn dictionary" aria-label="Словарь" onClick={() => a.open('dictionary')}>
             <BookOpen />
             <span>Словарь</span>
@@ -138,6 +160,9 @@ function Header({ r }: { r: Round | null }) {
         </nav>
       ) : (
         <nav>
+          <Button label="Сменить набор" action={() => a.open('topics')}>
+            <Layers3 />
+          </Button>
           {r.mode === 'playing' && (
             <>
               <Volume />
@@ -224,6 +249,8 @@ export function Mode() {
   )
 }
 function Home() {
+  const { lang, topic } = a.data
+  const cyclePack = (direction: number) => a.selectPack(lang, stepTopic(lang, topic, direction))
   const i = a.data.track,
     t = tracks[i]
   return (
@@ -277,9 +304,20 @@ function Home() {
             {t.grid?.change ? ' → ' + t.grid.change.bpm : ''} BPM
           </span>
         </div>
-        <div className="meta">
-          <span>5 выражений</span>
-          <i />≈{clock(duration(i))} + проверка
+        <div className="meta deck-meta">
+          <div className="deck-control">
+            <Button style="deck-step" label="Предыдущий набор" action={() => cyclePack(-1)}>
+              <ChevronLeft size={18} />
+            </Button>
+            <button className="deck-title" onClick={() => a.open('topics')} title="Все наборы">
+              <span aria-live="polite">{topic || 'Мой микс'}</span>
+              <ChevronDown size={16} />
+            </button>
+            <Button style="deck-step" label="Следующий набор" action={() => cyclePack(1)}>
+              <ChevronRight size={18} />
+            </Button>
+          </div>
+          <span className="deck-length">5 слов · ≈{clock(duration(i))}</span>
         </div>
         <button className="primary start" onClick={() => a.begin()}>
           {play}Собрать трек
@@ -377,13 +415,13 @@ function HardAnswer({ r }: { r: Round }) {
       <input
         ref={ref}
         type="text"
-        lang="en"
+        lang={a.data.lang}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="none"
         spellCheck={false}
-        aria-label="Ответ по-английски"
-        placeholder="Напиши по-английски"
+        aria-label={'Ответ ' + inLanguage()}
+        placeholder={'Напиши ' + inLanguage()}
         maxLength={128}
         value={r.draft}
         disabled={!active}
@@ -418,7 +456,7 @@ function Game({ r }: { r: Round }) {
     : p.phase === 'gap'
       ? 'Заполни пропуск'
       : r.hard
-        ? 'Введи выражение по-английски'
+        ? 'Введи выражение ' + inLanguage()
         : a.data.settings.flight
           ? 'Выбери ворота с переводом'
           : 'Выбери перевод'
@@ -452,7 +490,7 @@ function Game({ r }: { r: Round }) {
               {flight
                 ? 'Лови ноты! Рули свайпом, касанием или стрелками.'
                 : intro && r.hard
-                  ? 'Вводи ответ по-английски. Небольшие опечатки засчитываются.'
+                  ? 'Вводи ответ ' + inLanguage() + '. Небольшие опечатки засчитываются.'
                   : intro
                     ? 'Выбирай ответ в любой момент. За попадание в бит получишь бонус.'
                     : 'Слушай, как звучит твой трек. Дальше — проверка без таймера.'}
@@ -473,9 +511,22 @@ function Game({ r }: { r: Round }) {
         ) : (
           <>
             <small>{label}</small>
-            <h2 className={p.phase === 'gap' || p.phase === 'reverse' || (r.hard && !info) ? 'sentence' : ''}>
+            <h2
+              className={
+                p.phase === 'gap' ||
+                p.phase === 'reverse' ||
+                (r.hard && !info) ||
+                (w.lang === 'de' && w.en.length > 12)
+                  ? 'sentence'
+                  : ''
+              }
+            >
               {p.phase === 'gap' ? w.gap : p.phase === 'reverse' || (r.hard && !info) ? w.ru : w.en}
             </h2>
+            {w.reading && (info || (!r.hard && p.phase === 'forward')) && (
+              <span className="reading">{w.reading}</span>
+            )}
+            {w.lang === 'de' && p.phase === 'gap' && <small>{w.full}</small>}
             {info &&
               (!known ? (
                 <>
@@ -592,13 +643,13 @@ function Recall({ r }: { r: Round }) {
         >
           <input
             type="text"
-            lang="en"
+            lang={a.data.lang}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
             aria-label="Выражение"
-            placeholder="Напиши по-английски"
+            placeholder={'Напиши ' + inLanguage()}
             value={input}
             onChange={(ev) => setInput(ev.target.value)}
           />
@@ -622,6 +673,7 @@ function Recall({ r }: { r: Round }) {
                   : 'Вспоминаем'}
             </strong>
             <h3>{w.en}</h3>
+            {w.reading && <span className="reading">{w.reading}</span>}
             <span>
               {w.gap.replace('___', w.en)}
               <br />
@@ -699,8 +751,7 @@ function Result({ r }: { r: Round }) {
       <button
         className="primary"
         onClick={() => {
-          a.data.topic = ''
-          a.begin()
+          a.selectPack(a.data.lang, a.data.topic ? stepTopic(a.data.lang, a.data.topic, 1) : '')
         }}
       >
         Следующая пятёрка

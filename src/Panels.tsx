@@ -15,8 +15,8 @@ import {
   Search,
 } from 'lucide-react'
 import { app as a } from './session'
-import { Button, Volume, date, Mode } from './main'
-import { byId, themes, tracks, words } from './content'
+import { Button, Volume, date, Mode, Languages } from './main'
+import { byId, packs, tracks, words } from './content'
 import { stats, queue } from './learning'
 import { Library, UploadSong } from './Library'
 import { partNames, method } from './recordings'
@@ -210,61 +210,81 @@ function Settings() {
 function Topics() {
   const d = a.data,
     now = platform.now()
-  const next = queue(d.schedule, now)
-  const nearest = Math.min(...Object.values(d.schedule).map((e) => e.due))
+  const [lang, setLang] = useState(d.lang)
+  const next = queue(d.schedule, now, '', lang)
+  const nearest = Math.min(
+    ...Object.entries(d.schedule)
+      .filter(([id]) => byId[id].lang === lang)
+      .map(([, e]) => e.due),
+  )
+  const selected = (topic: string) => d.lang === lang && d.topic === topic
   return (
     <>
-      <button
-        className="listitem"
-        onClick={() => {
-          d.topic = ''
-          a.open('')
-          a.update(true)
-        }}
-      >
+      <div className="pack-filter">
+        <Languages value={lang} choose={setLang} />
+        <strong>{lang === 'de' ? 'Немецкий · A1' : 'Английский'}</strong>
+      </div>
+      {a.round && a.round.mode !== 'result' && (
+        <p>Выбор набора начнёт новый раунд. История ответов сохранится.</p>
+      )}
+      <button className="listitem" onClick={() => a.selectPack(lang, '')}>
         <div>
           Мой микс<small>Сначала повторение, затем новые слова</small>
         </div>
-        {!d.topic && <Check />}
+        {selected('') && <Check />}
       </button>
       {nearest > now && isFinite(nearest) && <small>Ближайшее повторение · {date(nearest)}</small>}
       {next.some((id) => d.schedule[id]?.due <= now) && (
         <small className="lime">Есть слова для повторения</small>
       )}
-      {d.mixes.length > 0 && (
+      {!a.round && d.mixes.length > 0 && (
         <button className="secondary wide" onClick={() => a.open('library')}>
           <ListMusic />
           Мои записи · {d.mixes.length}
         </button>
       )}
-      <h4>Выбрать тему</h4>
-      {themes.map((topic, i) => (
-        <button
-          key={topic}
-          className="listitem"
-          onClick={() => {
-            d.topic = topic
-            a.open('')
-            a.update(true)
-          }}
-        >
-          {topic}
-          <small>
-            {words[i * 5].level} {d.topic === topic ? <Check /> : <ChevronRight />}
-          </small>
-        </button>
-      ))}
+      <h4>Наборы по 5 слов</h4>
+      {packs
+        .filter((pack) => pack.lang === lang)
+        .map(({ topic, items, level }) => (
+          <button
+            key={topic}
+            className="listitem pack-row"
+            aria-pressed={selected(topic)}
+            onClick={() => a.selectPack(lang, topic)}
+          >
+            <div>
+              {topic}
+              <small>{items.map((w) => w.en).join(' · ')}</small>
+            </div>
+            <small>
+              {level} {selected(topic) ? <Check /> : <ChevronRight />}
+            </small>
+          </button>
+        ))}
     </>
   )
 }
 function Dictionary() {
   const [query, set] = useState('')
+  const [lang, setLang] = useState(a.data.lang)
+  const pool = words.filter((w) => w.lang === lang)
   const now = platform.now()
-  const list = words.filter((w) =>
-    [w.en, w.ru, w.topic].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
-  )
+  const list = pool
+    .filter((w) => [w.en, w.ru, w.topic].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((aWord, bWord) => Number(bWord.topic === a.data.topic) - Number(aWord.topic === a.data.topic))
   return (
     <>
+      <div className="pack-filter">
+        <Languages
+          value={lang}
+          choose={(l) => {
+            setLang(l)
+            set('')
+          }}
+        />
+        <strong>{lang === 'de' ? 'Немецкий · A1' : 'Английский'}</strong>
+      </div>
       <div className="search">
         <Search />
         <input
@@ -276,7 +296,7 @@ function Dictionary() {
         />
       </div>
       <small>
-        {list.length} из {words.length} · Нажми для примера
+        {list.length} из {pool.length} · Нажми для примера
       </small>
       {list.map((w) => {
         const s = a.data.schedule[w.id]
@@ -284,6 +304,7 @@ function Dictionary() {
           <details key={w.id}>
             <summary>
               <b>{w.en}</b> {w.ru}
+              {w.reading && <span className="reading">{w.reading}</span>}
               <small>
                 {!s
                   ? a.data.history.some((e) => e.word === w.id)
@@ -297,6 +318,7 @@ function Dictionary() {
             <div>
               {w.example}
               <small>{w.translation}</small>
+              {w.reading && <small>{w.note}</small>}
               <small>
                 {w.level} · {w.topic}
               </small>
@@ -335,7 +357,7 @@ const names = {
   upload: 'Добавить трек',
   settings: 'Настройки',
   dictionary: 'Словарь',
-  topics: 'Тренировка',
+  topics: 'Наборы слов',
   library: 'Мои записи',
   mix: 'Мой микс',
   errors: 'Разбор ошибок',
@@ -384,6 +406,9 @@ export function Panels() {
             <button className="primary" onClick={() => a.resume()}>
               <Play />
               Продолжить
+            </button>
+            <button className="plain" onClick={() => a.open('topics')}>
+              Сменить набор
             </button>
             <button className="plain" onClick={() => a.open('settings')}>
               <Settings2 />

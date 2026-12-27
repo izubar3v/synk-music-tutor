@@ -36,15 +36,17 @@ const first = (slow = false) => {
   return r
 }
 describe('content', () => {
-  it('20 complete sets with unique IDs, EN, RU and deterministic distinct distractors', () => {
-    expect(themes).toHaveLength(20)
-    expect(words).toHaveLength(100)
+  it('26 complete sets with unique IDs, distinct translations and distractors', () => {
+    expect(themes).toHaveLength(26)
+    expect(words).toHaveLength(130)
     for (const field of ['id', 'en', 'ru', 'example', 'gap'] as const)
-      expect(new Set(words.map((w) => w[field])).size).toBe(100)
+      expect(new Set(words.map((w) => w[field])).size).toBe(words.length)
     for (const t of themes) expect(words.filter((w) => w.topic === t)).toHaveLength(5)
     for (const w of words) {
       expect(w.gap.split('___')).toHaveLength(2)
-      expect(w.example.toLowerCase(), w.id).toContain(w.en)
+      expect(w.example.toLowerCase(), w.id).toContain(w.en.toLowerCase())
+      expect(w.wrong.every((id) => byId[id].topic === w.topic)).toBe(true)
+      if (w.lang === 'de') expect(w.reading).toBeTruthy()
       expect([w.note, w.translation, w.full].every(Boolean)).toBe(true)
       for (const f of ['en', 'ru'] as const)
         expect(new Set([w[f], ...w.wrong.map((id) => byId[id][f])]).size).toBe(3)
@@ -167,6 +169,8 @@ describe('memory', () => {
 describe('persistence', () => {
   it('restores active task and locks completed answer', () => {
     const d = blank()
+    d.lang = 'en'
+    d.topic = ''
     d.round = first()
     restore(d.round)
     expect(d.round.paused).toBe(true)
@@ -182,6 +186,8 @@ describe('persistence', () => {
   })
   it('rejects invalid versions, ranges, broken references and duplicate events', () => {
     const d = blank()
+    d.lang = 'en'
+    d.topic = ''
     d.round = first()
     d.history.push(choose(d.round, 9, ids[0], 0, 1)!)
     for (const patch of [
