@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 import { type Round, restore } from './round'
 import { type Attempt, type Schedule, accepts } from './learning'
-import { byId, tracks, themes } from './content'
+import { byId, tracks, topicsFor, type Language } from './content'
 
 export function catalog() {
   return tracks.map((t, i) => ({
@@ -17,7 +17,9 @@ export function blank() {
   return {
     version: 1,
     track: 0,
-    topic: '',
+    lang: 'de' as Language,
+    topic: topicsFor('de')[0],
+    remembered: { en: '', de: topicsFor('de')[0] },
     refs: catalog(),
     open: tracks.map((_, i) => i),
     history: [] as Attempt[],
@@ -44,7 +46,13 @@ const number = (n: unknown, max = Number.MAX_SAFE_INTEGER) =>
 const word = (w: string) => typeof w === 'string' && Object.hasOwn(byId, w)
 export function parse(text: string): Data {
   const d: Data = JSON.parse(text)
-  check(d?.version === 1 && number(d.track) && [...themes, ''].includes(d.topic))
+  check(d?.version === 1 && number(d.track))
+  // Before the language switch all v1 saves contained English sessions.
+  d.lang ??= 'en'
+  d.remembered ??= blank().remembered
+  check(d.lang === 'en' || d.lang === 'de')
+  check([...topicsFor(d.lang), ''].includes(d.topic))
+  for (const lang of ['en', 'de'] as const) check([...topicsFor(lang), ''].includes(d.remembered[lang]))
   const s = d.settings
   s.hard ??= false
   check(typeof s.hard === 'boolean')
@@ -150,7 +158,7 @@ export function parse(text: string): Data {
       r.track === oldTrack &&
         Array.isArray(r.ids) &&
         r.ids.length === 5 &&
-        r.ids.every(word) &&
+        r.ids.every((id) => word(id) && byId[id].lang === d.lang) &&
         new Set(r.ids).size === 5,
     )
     r.track = d.track

@@ -1,4 +1,4 @@
-import { byId, words } from './content'
+import { byId, words, type Language } from './content'
 
 export const intervals = [10 * 60, 86400, 259200, 604800, 1209600, 2592000].map((t) => t * 1000)
 export type Schedule = Record<string, { due: number; step: number }>
@@ -21,8 +21,16 @@ export function normalize(value: string) {
     .trim()
     .replace(/\s+/g, ' ')
 }
+const germanInput = (s: string) =>
+  normalize(s)
+    .normalize('NFC')
+    .replaceAll('ß', 'ss')
+    .replaceAll('ä', 'ae')
+    .replaceAll('ö', 'oe')
+    .replaceAll('ü', 'ue')
 export function matches(id: string, value: string | null) {
-  return value !== null && byId[id].accept.some((x) => normalize(x) === normalize(value))
+  const clean = byId[id].lang === 'de' ? germanInput : normalize
+  return value !== null && byId[id].accept.some((x) => clean(x) === clean(value))
 }
 // Bounded optimal string alignment distance, including one adjacent transposition.
 function near(a: string, b: string, limit: number) {
@@ -46,7 +54,8 @@ export function accepts(id: string, answer: string | null, tolerant = false) {
   if (matches(id, answer)) return true
   if (!tolerant || !answer) return false
   const typed = normalize(answer)
-  if (!typed || words.some((w) => w.id !== id && matches(w.id, typed))) return false
+  if (!typed || words.some((w) => w.lang === byId[id].lang && w.id !== id && matches(w.id, typed)))
+    return false
   return byId[id].accept.some((form) => {
     const target = normalize(form)
     return near(typed, target, target.length >= 12 ? 2 : 1)
@@ -58,8 +67,8 @@ export function review(s: Schedule, id: string, correct: boolean, now: number) {
   const step = correct ? Math.min(5, (prev?.step ?? 0) + 1) : 0
   s[id] = { step, due: now + intervals[step] }
 }
-export function queue(s: Schedule, now: number, topic = '') {
-  const list = words.filter((w) => !topic || w.topic === topic).map((w) => w.id)
+export function queue(s: Schedule, now: number, topic = '', lang: Language = 'en') {
+  const list = words.filter((w) => (topic ? w.topic === topic : w.lang === lang)).map((w) => w.id)
   if (topic) return list
   return list.sort((a, b) => (s[a]?.due ?? now + 0.5) - (s[b]?.due ?? now + 0.5)).slice(0, 5)
 }

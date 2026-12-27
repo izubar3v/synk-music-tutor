@@ -19,7 +19,7 @@ import {
 } from './round'
 import { queue, stats } from './learning'
 import { registerFiles } from './recordings'
-import { tracks } from './content'
+import { tracks, type Language } from './content'
 import { platform } from './platform'
 
 export class Session {
@@ -216,13 +216,24 @@ export class Session {
     if (play) this.togglePreview()
     this.update(true)
   }
+  selectPack(lang: Language, topic: string) {
+    const d = this.data
+    d.remembered[d.lang] = d.topic
+    d.lang = lang
+    d.topic = topic
+    if (this.round) this.begin()
+    else {
+      this.modal = ''
+      this.update(true)
+    }
+  }
   begin(ids?: string[]) {
     this.stop()
     this.modal = ''
     const d = this.data,
       now = platform.now()
     d.round = createRound(
-      ids ?? queue(d.schedule, now, d.topic),
+      ids ?? queue(d.schedule, now, d.topic, d.lang),
       d.track,
       d.settings.slow,
       d.schedule,

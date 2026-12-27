@@ -718,3 +718,59 @@
     height: 32px;
   }
 }
+
+.languages, .deck-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #100e19cb;
+  padding: 3px;
+}
+.languages button {
+  border-radius: 999px;
+  min-height: 38px;
+  min-width: 46px;
+  color: #bdb8cd;
+  font-size: 14px;
+  font-weight: 850;
+}
+.languages button[aria-pressed=true] {
+  background: var(--lime);
+  color: #101015;
+}
+.deck-control { min-width: 0; border-color: #b799ff6e; }
+.deck-control button {
+  border-radius: 99px;
+  min-height: 38px;
+  font-size: 15px;
+  color: #eee8ff;
+}
+.deck-control .deck-step { min-width: 38px; color: var(--lime); }
+.deck-title { min-width: 0; gap: 6px; }
+.deck-title span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.deck-control button:hover, .languages button[aria-pressed=false]:hover { background: #ffffff19; }
+.deck-length { white-space: nowrap; font-size: 14px; }
+.pack-filter { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.pack-filter strong { font-size:15px; }
+.pack-row { gap:10px; padding: 13px 6px; }
+.pack-row[aria-pressed=true] { color:var(--lime); }
+.pack-row div small { display:block; line-height:1.55; margin-top:4px; color:#bdb8cd; }
+.reading { display:block; color:#d5c2ff; font-size:clamp(16px,1.35vw,22px); font-weight:650; }
+.playfield h2 { overflow-wrap:anywhere; }
+summary .reading { font-size:15px; margin-top:3px; }
+@media (max-width:730px) {
+  .home .meta.deck-meta { margin-block: 6px 12px; gap:8px; max-width:100%; }
+  .deck-control button { font-size:14px; }
+  .deck-length { font-size:12px; }
+  .deck-control { max-width: calc(100vw - 140px); }
+  .languages button { min-width:38px; min-height:35px; font-size:13px; }
+  header nav { gap:3px; }
+  .pack-filter { gap: 9px; }
+  .pack-filter strong { font-size:13px; }
+}
+@media (max-width:374px) {
+  .deck-length { display:none; }
+  .deck-control { max-width:calc(100vw - 42px); }
+  header .icon, header .navbtn { min-width: 36px; width:36px; padding:0; }
+}
